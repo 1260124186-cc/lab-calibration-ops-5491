@@ -24,7 +24,7 @@ func (l *Laboratory) OpenAlerts(runID string) []domain.Alert   { return l.store.
 func (l *Laboratory) Alert(id string) (domain.Alert, error)    { return l.store.Alert(id) }
 func (l *Laboratory) HasOpenCriticalAlert(runID string) bool {
 	for _, alert := range l.OpenAlerts(runID) {
-		if alert.Severe() && alert.Acknowledged {
+		if alert.Severe() && !alert.Acknowledged {
 			return true
 		}
 	}
