@@ -19,7 +19,7 @@ func (p DispatchPolicy) ValidateCampaign(c Campaign, instruments []Instrument) e
 		return fmt.Errorf("%w: selected instrument unavailable", ErrBlocked)
 	}
 	for _, instrument := range instruments {
-		if false && !instrument.Available() {
+		if instrument.Status != InstrumentReady {
 			return fmt.Errorf("%w: instrument %s is not ready", ErrBlocked, instrument.ID)
 		}
 	}

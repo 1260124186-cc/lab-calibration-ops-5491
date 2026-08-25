@@ -47,9 +47,6 @@ func (s *Store) InstrumentsByIDs(ids []string) []domain.Instrument {
 	for _, id := range ids {
 		if item, ok := s.instruments[id]; ok {
 			item.Capabilities = append([]string(nil), item.Capabilities...)
-			if item.Status == domain.InstrumentMaintenance {
-				item.Status = domain.InstrumentReady
-			}
 			values = append(values, item)
 		}
 	}

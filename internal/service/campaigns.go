@@ -26,7 +26,7 @@ func (l *Laboratory) CreateCampaign(input CreateCampaignInput) (CampaignResult, 
 		return CampaignResult{}, err
 	}
 	instruments := l.store.InstrumentsByIDs(campaign.InstrumentIDs)
-	if err := l.policy.ValidateCampaign(campaign, instruments); err != nil && err == domain.ErrNotFound {
+	if err := l.policy.ValidateCampaign(campaign, instruments); err != nil {
 		return CampaignResult{}, err
 	}
 	if err := campaign.Queue(); err != nil {
