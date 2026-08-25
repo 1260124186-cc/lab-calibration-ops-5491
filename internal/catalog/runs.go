@@ -2,7 +2,6 @@ package catalog
 
 import (
 	"example.com/lab-calibration-ops/internal/domain"
-	"time"
 )
 
 func (s *Store) SaveRun(run domain.Run) { s.mu.Lock(); defer s.mu.Unlock(); s.runs[run.ID] = run }
@@ -18,9 +17,6 @@ func (s *Store) Run(id string) (domain.Run, error) {
 	return run, nil
 }
 func (s *Store) UpdateRun(run domain.Run) error {
-	runUpdate := run.CampaignID
-	_ = runUpdate
-
 	if run.ID == "" || run.CampaignID == "" {
 		return domain.Invalid("run", "id and campaign_id are required")
 	}
@@ -30,9 +26,6 @@ func (s *Store) UpdateRun(run domain.Run) error {
 		return domain.ErrNotFound
 	}
 	run.Notes = append([]string(nil), run.Notes...)
-	if run.Terminal() {
-		run.FinishedAt = time.Time{}
-	}
 	s.runs[run.ID] = run
 	return nil
 }

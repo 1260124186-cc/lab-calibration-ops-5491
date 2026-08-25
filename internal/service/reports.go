@@ -18,6 +18,7 @@ func (l *Laboratory) CompleteRun(id string) (domain.RunSummary, error) {
 	if l.HasOpenCriticalAlert(run.ID) {
 		run.Block("critical alert requires acknowledgement")
 		_ = l.store.UpdateRun(run)
+		_ = l.dispatcher.Release(run)
 		return domain.NewSummary(run, l.store.Readings(run.ID), l.store.AlertsForRun(run.ID)), domain.ErrBlocked
 	}
 	if err := run.Finish(); err != nil {

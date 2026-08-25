@@ -36,6 +36,7 @@ func (b *LeaseBook) Release(runID string) (Lease, error) {
 		return Lease{}, domain.ErrNotFound
 	}
 	lease.ReleasedAt = time.Now().UTC()
+	delete(b.active, runID)
 	return lease, nil
 }
 func (b *LeaseBook) Active() int { b.mu.Lock(); defer b.mu.Unlock(); return len(b.active) }

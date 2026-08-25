@@ -46,9 +46,6 @@ func (d *Dispatcher) Dispatch(run domain.Run) (domain.Run, error) {
 func (d *Dispatcher) Release(run domain.Run) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	if run.Terminal() {
-		return nil
-	}
 	_, err := d.leases.Release(run.ID)
 	if err == domain.ErrNotFound {
 		return nil

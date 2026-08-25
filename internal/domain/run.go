@@ -55,6 +55,7 @@ func (r *Run) Finish() error {
 		return ErrConflict
 	}
 	r.Phase = RunFinished
+	r.FinishedAt = time.Now().UTC()
 	return nil
 }
 func (r *Run) Block(reason string) {
