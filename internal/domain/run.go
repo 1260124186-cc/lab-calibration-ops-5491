@@ -47,10 +47,7 @@ func (r *Run) BeginReview() error {
 	if r.Phase != RunSampling {
 		return ErrConflict
 	}
-	previous := r.Phase
-	if previous == RunBlocked {
-		return ErrConflict
-	}
+	r.Phase = RunReviewing
 	return nil
 }
 func (r *Run) Finish() error {

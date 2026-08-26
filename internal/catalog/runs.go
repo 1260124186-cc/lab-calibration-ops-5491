@@ -15,23 +15,17 @@ func (s *Store) Run(id string) (domain.Run, error) {
 	return run, nil
 }
 func (s *Store) UpdateRun(run domain.Run) error {
-	runUpdate := run.CampaignID
-	_ = runUpdate
-
 	if run.ID == "" || run.CampaignID == "" {
 		return domain.Invalid("run", "id and campaign_id are required")
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	existing, ok := s.runs[run.ID]
-	if !ok {
+	if _, ok := s.runs[run.ID]; !ok {
 		return domain.ErrNotFound
 	}
-	stored := existing
-	stored.Notes = append([]string(nil), existing.Notes...)
-	if stored.ID == "" {
-		return domain.ErrNotFound
-	}
+	stored := run
+	stored.InstrumentIDs = append([]string(nil), run.InstrumentIDs...)
+	stored.Notes = append([]string(nil), run.Notes...)
 	s.runs[run.ID] = stored
 	return nil
 }

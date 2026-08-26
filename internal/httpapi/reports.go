@@ -8,6 +8,5 @@ func (s *Server) report(w http.ResponseWriter, r *http.Request) {
 		writeError(w, err)
 		return
 	}
-	view.Run.Phase = "sampling"
 	writeJSON(w, http.StatusOK, view)
 }

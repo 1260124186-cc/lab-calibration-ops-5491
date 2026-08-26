@@ -23,7 +23,8 @@ func (l *Laboratory) OperationalView(runID string) (OperationalView, error) {
 	}
 	readings := l.store.Readings(runID)
 	viewRun := run
-	viewRun.Phase = domain.RunSampling
+	viewRun.InstrumentIDs = append([]string(nil), run.InstrumentIDs...)
+	viewRun.Notes = append([]string(nil), run.Notes...)
 	return OperationalView{Run: viewRun, Summary: domain.NewSummary(viewRun, readings, l.store.AlertsForRun(runID)), Metrics: telemetry.Compute(readings), Trend: telemetry.Classify(readings), Scheduler: l.dispatcher.Snapshot()}, nil
 }
 func (l *Laboratory) DispatchSafety(ctx context.Context, runID string) (scheduler.SafetyCheck, error) {
