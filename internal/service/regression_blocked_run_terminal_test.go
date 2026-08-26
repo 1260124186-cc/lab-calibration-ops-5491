@@ -1,0 +1,4 @@
+package service
+import("context";"errors";"testing";"example.com/lab-calibration-ops/internal/domain")
+func TestCriticalAlertBlocksRunAsTerminalState(t *testing.T){lab:=NewSeededLaboratory();c,err:=lab.EnsureDemoCampaign();if err!=nil{t.Fatal(err)};reading,err:=lab.RecordReading(c.Run.ID,RecordReadingInput{InstrumentID:c.Run.InstrumentIDs[0],Metric:"temperature",Value:160,Confidence:.95});if err!=nil||reading.Alert==nil{t.Fatalf("reading=%v err=%v",reading.Alert,err)};_,err=lab.CompleteRun(c.Run.ID);if !errors.Is(err,ErrBlockedForTest()){t.Fatalf("complete error=%v",err)};run,err:=lab.Run(c.Run.ID);if err!=nil{t.Fatal(err)};if !run.Terminal(){t.Fatalf("blocked run phase=%s must be terminal",run.Phase)};check,err:=lab.DispatchSafety(context.Background(),c.Run.ID);if err!=nil{t.Fatal(err)};if check.Allowed{t.Fatal("blocked run must never become dispatchable")}}
+func ErrBlockedForTest() error { return domain.ErrBlocked }
