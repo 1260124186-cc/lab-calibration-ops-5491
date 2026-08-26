@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "name": "实验设备校准协同服务",
+  "summary": "实验设备校准活动、读数异常和运行摘要协同后端。",
+  "project_type": "实验设备状态协同后端项目",
+  "project_name": "实验设备校准协同后端服务",
+  "shape": "backend",
+  "primary_theme": "实验设备状态与校准活动协同服务",
+  "delivery_intro": "一款后端服务，管理实验设备校准活动、运行读数、异常告警与可追溯的运行摘要。",
+  "user_roles": [
+    "实验室技术员",
+    "值班科学家",
+    "设备主管"
+  ],
+  "entities": [
+    "仪器",
+    "校准活动",
+    "运行批次",
+    "读数",
+    "告警"
+  ],
+  "workflows": [
+    {
+      "id": "register-instrument",
+      "name": "登记并筛选实验仪器",
+      "actor": "实验室技术员",
+      "entry": "POST /v1/instruments",
+      "steps": [
+        "提交设备描述和能力标签",
+        "校验维护状态并保存目录记录",
+        "按状态筛选可用仪器"
+      ],
+      "success": "新仪器可被查询并显示为 ready",
+      "failure": "名称、标签或状态无效时返回校验错误",
+      "verification": "POST 后调用 GET /v1/instruments"
+    },
+    {
+      "id": "schedule-campaign",
+      "name": "创建并调度校准活动",
+      "actor": "实验室技术员",
+      "entry": "POST /v1/campaigns",
+      "steps": [
+        "选择 ready 仪器并创建活动",
+        "创建运行批次",
+        "调度器租用执行槽位并推进采样阶段"
+      ],
+      "success": "活动返回 queued 或 active 状态以及运行标识",
+      "failure": "仪器不存在、维护中或活动目标无效时拒绝创建",
+      "verification": "POST /v1/campaigns 返回 run_id"
+    },
+    {
+      "id": "record-reading",
+      "name": "上报读数并确认异常",
+      "actor": "值班科学家",
+      "entry": "POST /v1/runs/{id}/readings",
+      "steps": [
+        "为运行提交带可信度的读数",
+        "分析器评估基线偏差",
+        "确认生成的异常告警"
+      ],
+      "success": "异常读数产生可确认告警",
+      "failure": "运行不存在、读数不完整或阶段不允许时拒绝",
+      "verification": "创建活动后上报读数并确认告警"
+    },
+    {
+      "id": "finish-run",
+      "name": "完成运行并查看摘要",
+      "actor": "实验室技术员",
+      "entry": "POST /v1/runs/{id}/complete",
+      "steps": [
+        "将运行推进到复核阶段",
+        "释放执行租约",
+        "读取运行摘要"
+      ],
+      "success": "摘要展示读数总数和告警统计",
+      "failure": "终态运行或不匹配活动不能再次完成",
+      "verification": "完成运行后调用 GET /v1/reports/{id}"
+    }
+  ],
+  "module_plan": [
+    {
+      "package": "internal/domain",
+      "workflow_ids": [
+        "register-instrument",
+        "schedule-campaign",
+        "record-reading",
+        "finish-run"
+      ]
+    },
+    {
+      "package": "internal/catalog",
+      "workflow_ids": [
+        "register-instrument",
+        "schedule-campaign"
+      ]
+    },
+    {
+      "package": "internal/scheduler",
+      "workflow_ids": [
+        "schedule-campaign",
+        "finish-run"
+      ]
+    },
+    {
+      "package": "internal/telemetry",
+      "workflow_ids": [
+        "record-reading",
+        "finish-run"
+      ]
+    },
+    {
+      "package": "internal/service",
+      "workflow_ids": [
+        "register-instrument",
+        "schedule-campaign",
+        "record-reading",
+        "finish-run"
+      ]
+    },
+    {
+      "package": "internal/httpapi",
+      "workflow_ids": [
+        "register-instrument",
+        "schedule-campaign",
+        "record-reading",
+        "finish-run"
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "name": "instrument-api",
+      "workflow_ids": [
+        "register-instrument"
+      ]
+    },
+    {
+      "name": "campaign-api",
+      "workflow_ids": [
+        "schedule-campaign"
+      ]
+    },
+    {
+      "name": "telemetry-api",
+      "workflow_ids": [
+        "record-reading"
+      ]
+    },
+    {
+      "name": "report-api",
+      "workflow_ids": [
+        "finish-run"
+      ]
+    }
+  ]
+}
