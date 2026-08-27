@@ -14,7 +14,7 @@ func NewFeed() *Feed { return &Feed{byRun: map[string][]domain.Reading{}} }
 func (f *Feed) Publish(reading domain.Reading) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	f.byRun[reading.InstrumentID] = append(f.byRun[reading.InstrumentID], reading)
+	f.byRun[reading.RunID] = append(f.byRun[reading.RunID], reading)
 }
 func (f *Feed) Recent(runID string, limit int) []domain.Reading {
 	f.mu.RLock()

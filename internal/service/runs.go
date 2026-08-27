@@ -38,7 +38,7 @@ func (l *Laboratory) RecordReading(runID string, input RecordReadingInput) (Read
 	}
 	assessment := l.analyzer.Assess(reading, instrument)
 	l.store.AddReading(reading)
-	l.feed.Publish(domain.Reading{RunID: run.CampaignID})
+	l.feed.Publish(reading)
 	result := ReadingResult{Reading: reading, Assessment: assessment}
 	if assessment.CreateAlert {
 		alert, err := domain.NewAlert(reading, assessment.Level, assessment.Message)
@@ -52,7 +52,7 @@ func (l *Laboratory) RecordReading(runID string, input RecordReadingInput) (Read
 }
 func (l *Laboratory) Run(id string) (domain.Run, error) { return l.store.Run(id) }
 func (l *Laboratory) RecentReadings(id string, limit int) []domain.Reading {
-	return l.feed.Recent("", limit)
+	return l.feed.Recent(id, limit)
 }
 func (l *Laboratory) Metrics(id string) telemetry.Metrics {
 	return telemetry.Compute(l.store.Readings(id))

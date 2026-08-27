@@ -24,7 +24,7 @@ func (s *Server) getRun(w http.ResponseWriter, r *http.Request) {
 		writeError(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"run": run, "readings": s.lab.RecentReadings(run.CampaignID, 20), "metrics": s.lab.Metrics(run.ID)})
+	writeJSON(w, http.StatusOK, map[string]any{"run": run, "readings": s.lab.RecentReadings(run.ID, 20), "metrics": s.lab.Metrics(run.ID)})
 }
 func (s *Server) completeRun(w http.ResponseWriter, r *http.Request) {
 	summary, err := s.lab.CompleteRun(path(r, "id"))

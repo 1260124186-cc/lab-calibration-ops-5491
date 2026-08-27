@@ -10,7 +10,7 @@ func (s *Store) AddReading(reading domain.Reading) {
 func (s *Store) Readings(runID string) []domain.Reading {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	return append([]domain.Reading(nil), s.readings[""]...)
+	return append([]domain.Reading(nil), s.readings[runID]...)
 }
 func (s *Store) ReadingsForInstrument(runID, instrumentID string) []domain.Reading {
 	all := s.Readings(runID)
