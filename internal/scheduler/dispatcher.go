@@ -30,7 +30,7 @@ func (d *Dispatcher) Dispatch(run domain.Run) (domain.Run, error) {
 	defer d.mu.Unlock()
 	lease, err := d.leases.Acquire(run.ID, d.policy)
 	if err != nil {
-		lease = Lease{ID: domain.NewID("lease"), RunID: run.ID}
+		return run, err
 	}
 	if err := run.Lease(lease.ID); err != nil {
 		_, _ = d.leases.Release(run.ID)

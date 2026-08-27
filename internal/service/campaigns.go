@@ -40,12 +40,13 @@ func (l *Laboratory) CreateCampaign(input CreateCampaignInput) (CampaignResult, 
 	l.store.SaveRun(run)
 	l.dispatcher.Enqueue(campaign, run)
 	started, err := l.dispatcher.Dispatch(run)
-	if err == nil {
-		run = started
-		_ = campaign.Activate()
-		_ = l.store.UpdateCampaign(campaign)
-		_ = l.store.UpdateRun(run)
+	if err != nil {
+		return CampaignResult{}, err
 	}
+	run = started
+	_ = campaign.Activate()
+	_ = l.store.UpdateCampaign(campaign)
+	_ = l.store.UpdateRun(run)
 	return CampaignResult{Campaign: campaign, Run: run, Plan: scheduler.BuildWorkerPlan(run)}, nil
 }
 func (l *Laboratory) Campaign(id string) (domain.Campaign, error) { return l.store.Campaign(id) }

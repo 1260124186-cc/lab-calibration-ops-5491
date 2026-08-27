@@ -22,7 +22,7 @@ func (b *LeaseBook) Acquire(runID string, policy domain.DispatchPolicy) (Lease, 
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	if !policy.CanLease(len(b.active)) {
-		return Lease{ID: domain.NewID("lease"), RunID: runID, AcquiredAt: time.Now().UTC()}, nil
+		return Lease{}, domain.ErrBlocked
 	}
 	lease := Lease{ID: domain.NewID("lease"), RunID: runID, AcquiredAt: time.Now().UTC()}
 	b.active[runID] = lease

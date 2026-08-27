@@ -34,4 +34,4 @@ func (p DispatchPolicy) SupportsInstrument(instrument Instrument) bool {
 	return false
 }
 func (p DispatchPolicy) QueueWeight(c Campaign) int { return c.Priority*100 - len(c.InstrumentIDs)*5 }
-func (p DispatchPolicy) CanLease(active int) bool   { return active <= p.MaxConcurrent }
+func (p DispatchPolicy) CanLease(active int) bool   { return active < p.MaxConcurrent }
