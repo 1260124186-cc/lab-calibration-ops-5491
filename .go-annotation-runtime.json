@@ -1,0 +1,15 @@
+{
+  "shape": "backend",
+  "service": {
+    "command": "LABOPS_ADDR=:18086 go run ./cmd/labops",
+    "startup_timeout_seconds": 30,
+    "health": {"url": "http://127.0.0.1:18086/healthz", "method": "GET", "status": 200, "contains": "ok"},
+    "api": {"url": "http://127.0.0.1:18086/v1/instruments", "method": "GET", "status": 200, "contains": "Thermal chamber A"}
+  },
+  "workflow_checks": [
+    {"workflow_id": "register-instrument", "url": "http://127.0.0.1:18086/v1/instruments", "method": "POST", "body": "{\"name\":\"Runtime thermal chamber\",\"capabilities\":[\"thermal\"],\"baseline\":42}", "status": 201, "contains": "Runtime thermal chamber"},
+    {"workflow_id": "schedule-campaign", "url": "http://127.0.0.1:18086/v1/demo/campaign", "method": "POST", "body": "{}", "status": 201, "contains": "sampling"},
+    {"workflow_id": "record-reading", "url": "http://127.0.0.1:18086/v1/demo/reading", "method": "POST", "body": "{}", "status": 201, "contains": "reading"},
+    {"workflow_id": "finish-run", "url": "http://127.0.0.1:18086/v1/demo/complete", "method": "POST", "body": "{}", "status": 200, "contains": "finished"}
+  ]
+}
